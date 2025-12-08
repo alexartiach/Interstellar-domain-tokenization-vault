@@ -34,19 +34,21 @@ This implementation provides:
 │
 ├── backend/               # API server (Node.js/Express)
 │   ├── src/
-│   │   ├── services/      # Business logic (Vault, Fireblocks, Proposals)
-│   │   ├── routes/        # API endpoints
+│   │   ├── services/      # Business logic (Vault, Fireblocks, Proposals, Analytics, Rebalancing, KYC)
+│   │   ├── routes/        # API endpoints (vaults, proposals, analytics, rebalancing, kyc)
 │   │   ├── middleware/    # Auth, error handling
 │   │   └── config/        # Database, contracts, logger
 │   └── prisma/            # Database schema
 │
 ├── frontend/              # Web UI (Next.js 14)
 │   └── src/
-│       ├── app/           # Pages (vaults, proposals)
+│       ├── app/           # Pages (vaults, yield, strategies, reports, analytics, rebalance)
 │       ├── components/    # Reusable UI components
 │       └── lib/           # API client, utilities
 │
 ├── ARCHITECTURE.md        # Detailed system architecture
+├── PHASE2_ARCHITECTURE.md # Phase 2: DeFi yield architecture
+├── PHASE3_ARCHITECTURE.md # Phase 3: Advanced analytics & automation
 └── README.md             # This file
 ```
 
@@ -179,11 +181,22 @@ npm run dev
 - `POST /api/v1/proposals/withdraw` - Create withdrawal proposal
 - `POST /api/v1/proposals/:id/approve` - Approve proposal
 - `GET /api/v1/proposals/pending` - Pending approvals
+- `GET /api/v1/analytics/performance/:vaultId` - Portfolio performance
+- `GET /api/v1/analytics/risk/:vaultId` - Risk metrics
+- `POST /api/v1/rebalancing/analyze/:vaultId` - Analyze rebalancing need
+- `POST /api/v1/rebalancing/propose/:vaultId` - Create rebalancing proposal
+- `POST /api/v1/kyc/initiate` - Initiate KYC verification
+- `GET /api/v1/kyc/status` - Check KYC status
 
 **Services:**
 - **FireblocksService**: MPC wallet management, transaction signing
 - **VaultService**: Vault creation, member management, deposits
 - **ProposalService**: Multi-sig workflows, approvals, execution
+- **VedaService**: DeFi yield vault integration (Phase 2)
+- **StrategyService**: Yield strategy management and harvesting (Phase 2)
+- **AnalyticsService**: Performance metrics and risk analysis (Phase 3)
+- **RebalancingService**: Automated portfolio optimization (Phase 3)
+- **KYCService**: Sumsub KYC/KYB verification (Phase 3)
 
 ### Frontend UI
 
@@ -191,6 +204,11 @@ npm run dev
 - **Vault Creation Wizard**: Step-by-step vault setup
 - **Vault Detail View**: Holdings, members, proposals, settings
 - **Approvals Queue**: Pending multi-sig proposals across vaults
+- **Yield Dashboard**: Portfolio value, APY, and yield event history (Phase 2)
+- **Strategy Management**: Enable/disable yield strategies with allocation (Phase 2)
+- **Reports & Analytics**: Performance, tax, and yield history reports (Phase 2)
+- **Advanced Analytics**: Risk metrics, performance attribution, interactive charts (Phase 3)
+- **Rebalancing Interface**: Cost-benefit analysis and automated rebalancing (Phase 3)
 - **Responsive Design**: Works on desktop and mobile
 
 ## 🔐 Security Features
@@ -274,15 +292,29 @@ MIT License
   - Portfolio value and APY tracking
   - Yield event history
 
-### 🔮 Phase 3: Advanced Features (Planned)
-- Advanced portfolio analytics and charting
-- Automated rebalancing engine
+### ✅ Phase 3: Advanced Features (Completed - MVP)
+- **Advanced Analytics**: Real-time portfolio metrics with interactive charts
+- **Risk Management**: Volatility, Sharpe ratio, max drawdown, Value at Risk (VaR)
+- **Automated Rebalancing**: Cost-benefit analysis and drift detection
+- **Performance Attribution**: Track returns by individual strategy
+- **KYC/KYB Integration**: Sumsub-powered institutional verification
+- **Backend Services**:
+  - AnalyticsService for performance and risk metrics
+  - RebalancingService for automated portfolio optimization
+  - KYCService for compliance workflows
+- **Features**:
+  - Interactive analytics dashboard with charts
+  - Rebalancing simulation and proposal creation
+  - Configurable drift thresholds and auto-rebalancing
+  - KYC status tracking and webhook handling
+
+### 🔮 Phase 4: Enterprise Features (Planned)
 - Tax reporting (1099 generation)
-- KYC/KYB via Sumsub
 - Multi-chain expansion (Axelar integration)
 - White-label vaults
 - API for programmatic access
 - Mobile app
+- Advanced charting with Recharts/Chart.js integration
 
 ---
 
