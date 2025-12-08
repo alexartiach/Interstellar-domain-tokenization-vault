@@ -250,22 +250,36 @@ MIT License
 
 ## 🎯 Roadmap
 
-### ✅ Phase 1: Secure & Store (Current)
+### ✅ Phase 1: Secure & Store (Completed)
 - MPC custody via Fireblocks
 - RBAC and multi-sig
 - Domain tokenization
 - Vault management UI
 
-### 🚧 Phase 2: Yield & DeFi (Next)
-- Integration with Veda/Lagoon/Gauntlet
-- Automated yield strategies on Mizu
-- Portfolio performance dashboard
-- Rebalancing engine
-- Tax reporting (1099 generation)
+### ✅ Phase 2: Yield & DeFi (Completed - MVP)
+- **Veda Protocol Integration**: Institutional-grade DeFi vaults
+- **Yield Strategies**: Conservative, Moderate, Aggressive options
+- **Automated Harvesting**: Set-and-forget yield generation
+- **Portfolio Dashboard**: Real-time performance tracking
+- **Smart Contracts**:
+  - VaultStrategy.sol for strategy management
+  - CollateralToken.sol for ERC-20 representation
+- **Backend Services**:
+  - Veda integration service
+  - Strategy management service
+  - Yield tracking and reporting
+- **Features**:
+  - Enable/disable strategies with allocation percentages
+  - Auto-compound or manual yield claiming
+  - Portfolio value and APY tracking
+  - Yield event history
 
-### 🔮 Phase 3: Institutional Features
+### 🔮 Phase 3: Advanced Features (Planned)
+- Advanced portfolio analytics and charting
+- Automated rebalancing engine
+- Tax reporting (1099 generation)
 - KYC/KYB via Sumsub
-- Compliance reporting
+- Multi-chain expansion (Axelar integration)
 - White-label vaults
 - API for programmatic access
 - Mobile app
