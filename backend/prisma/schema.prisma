@@ -1,0 +1,181 @@
+// Prisma schema for Interstellar Institutional Vaults
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  address       String   @unique // Ethereum address
+  email         String?  @unique
+  kycStatus     KYCStatus @default(PENDING)
+  kycProvider   String?  // e.g., "Sumsub"
+  kycDocumentId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  vaultMemberships VaultMember[]
+  proposalsCreated Proposal[]    @relation("ProposalCreator")
+  proposalApprovals ProposalApproval[]
+  auditLogs        AuditLog[]
+
+  @@index([address])
+  @@index([email])
+}
+
+model Vault {
+  id                String   @id @default(uuid())
+  contractAddress   String   @unique
+  name              String
+  description       String?
+  fireblocksVaultId String   @unique
+  fireblocksWalletId String?
+  approvalThreshold Int      // Number of approvals required
+  totalSigners      Int      // Total number of signers
+  status            VaultStatus @default(ACTIVE)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  members      VaultMember[]
+  holdings     VaultHolding[]
+  proposals    Proposal[]
+  auditLogs    AuditLog[]
+
+  @@index([contractAddress])
+  @@index([fireblocksVaultId])
+}
+
+model VaultMember {
+  id        String   @id @default(uuid())
+  vaultId   String
+  userId    String
+  role      VaultRole
+  addedAt   DateTime @default(now())
+  addedBy   String?  // User ID who added this member
+
+  vault     Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([vaultId, userId])
+  @@index([vaultId])
+  @@index([userId])
+}
+
+model VaultHolding {
+  id           String   @id @default(uuid())
+  vaultId      String
+  nftContract  String   // NFT contract address
+  tokenId      String   // Token ID
+  domainName   String?  // Domain name for easy reference
+  metadata     Json?    // NFT metadata
+  depositedAt  DateTime @default(now())
+  depositedBy  String?  // User ID
+
+  vault        Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+
+  @@unique([vaultId, nftContract, tokenId])
+  @@index([vaultId])
+  @@index([nftContract])
+}
+
+model Proposal {
+  id              String   @id @default(uuid())
+  vaultId         String
+  proposalType    ProposalType
+  proposedBy      String   // User ID
+  targetAddress   String?  // Destination address for withdrawals/transfers
+  nftContract     String?  // NFT contract for NFT operations
+  tokenId         String?  // Token ID for NFT operations
+  data            Json?    // Additional data
+  approvalsCount  Int      @default(0)
+  status          ProposalStatus @default(PENDING)
+  txHash          String?  // Transaction hash when executed
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime
+  executedAt      DateTime?
+
+  vault      Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+  proposer   User     @relation("ProposalCreator", fields: [proposedBy], references: [id])
+  approvals  ProposalApproval[]
+
+  @@index([vaultId])
+  @@index([status])
+  @@index([proposedBy])
+}
+
+model ProposalApproval {
+  id          String   @id @default(uuid())
+  proposalId  String
+  userId      String
+  signature   String?  // Fireblocks signature
+  approvedAt  DateTime @default(now())
+
+  proposal    Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@unique([proposalId, userId])
+  @@index([proposalId])
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  vaultId   String?
+  userId    String?
+  action    String   // Action type (e.g., "DEPOSIT", "WITHDRAWAL", "MEMBER_ADDED")
+  details   Json     // Action details
+  txHash    String?  // Blockchain transaction hash
+  ipAddress String?
+  userAgent String?
+  timestamp DateTime @default(now())
+
+  vault     Vault?   @relation(fields: [vaultId], references: [id], onDelete: SetNull)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([vaultId])
+  @@index([userId])
+  @@index([action])
+  @@index([timestamp])
+}
+
+// Enums
+
+enum KYCStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum VaultStatus {
+  ACTIVE
+  PAUSED
+  CLOSED
+}
+
+enum VaultRole {
+  VIEWER
+  TRADER
+  ADMIN
+}
+
+enum ProposalType {
+  WITHDRAWAL
+  TRANSFER
+  SETTINGS_CHANGE
+  MEMBER_ADD
+  MEMBER_REMOVE
+}
+
+enum ProposalStatus {
+  PENDING
+  APPROVED
+  EXECUTED
+  REJECTED
+  EXPIRED
+}
